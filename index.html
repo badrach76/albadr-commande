@@ -25,7 +25,19 @@ input,select,textarea{width:100%;border:1px solid #dce3dc;border-radius:9px;padd
 .tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tabs button{border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:9px;color:#5c6b62}.tabs button.active{background:var(--green);color:#fff}
 footer{text-align:center;color:#98a39b;font-size:11px;padding:18px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}aside{border-left:0;border-bottom:1px solid var(--line);padding:8px;overflow:auto}.nav{flex-direction:row;width:max-content}.nav-title{display:none}.nav button{white-space:nowrap;padding:10px}.cards{grid-template-columns:repeat(2,1fr)}main{padding:16px}}
-@media(max-width:560px){.cards{grid-template-columns:repeat(2,1fr);gap:8px}.card{padding:13px}.card strong{font-size:20px}.grid2,.grid3,.detail-grid{grid-template-columns:1fr}.top{padding:14px}.brand h1{font-size:16px}main{padding:12px}.page-head h2{font-size:20px}}
+@media(max-width:560px){
+.top{padding:12px;align-items:flex-start}.top-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.top-actions button{font-size:12px;padding:10px 6px}.brand h1{font-size:15px}.brand small{font-size:10px}.mark{width:40px;height:40px}
+aside{position:sticky;top:0;z-index:5;background:#fff;padding:6px 8px;box-shadow:0 4px 12px #173f320b}
+.nav{width:100%;gap:4px;overflow-x:auto;scrollbar-width:thin}.nav button{font-size:12px;padding:10px 11px;flex:0 0 auto}
+main{padding:12px}.page-head{align-items:stretch}.page-head>.btn{width:100%}.page-head h2{font-size:19px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:12px;min-width:0}.card strong{font-size:18px;overflow-wrap:anywhere}.card .label{font-size:11px}
+.panel{padding:12px;border-radius:12px}.filters>*{max-width:none!important;width:100%}
+.grid2,.grid3,.detail-grid{grid-template-columns:1fr;gap:0}.field{margin-bottom:10px}
+.modal-back{padding:7px;align-items:flex-end}.modal{width:100%;max-height:94vh;border-radius:16px 16px 8px 8px;padding:16px}
+.modal .row .btn{flex:1}.table-wrap{margin:0 -2px}th,td{padding:10px 8px;font-size:12px}
+}
+@media(max-width:380px){.cards{grid-template-columns:1fr}.top-actions{grid-template-columns:1fr 1fr}.brand{gap:8px}}
 @media print{aside,.top-actions,.page-head .btn,.filters,.actions,footer{display:none!important}.layout{display:block}main{padding:0}.panel,.card{box-shadow:none}}
 </style>
 </head>
@@ -103,12 +115,12 @@ function purchaseForm(orderId){let o=db.orders.find(x=>x.id===orderId);if(!o)ret
 let form=document.querySelector('#modalBody form');function calc(){let g=+form.grossKg.value||0,d=+form.deductionKg.value||0,p=+form.priceKg.value||0;form.netKg.value=Math.max(0,g-d).toFixed(2);form.total.value=(Math.max(0,g-d)*p).toFixed(2)}form.addEventListener('input',calc)}
 function savePurchase(e,oid){e.preventDefault();let f=Object.fromEntries(new FormData(e.target));f.orderId=oid;f.id=id('BUY');f.grossKg=+f.grossKg;f.deductionKg=+f.deductionKg;f.netKg=+f.netKg;f.priceKg=+f.priceKg;f.total=+f.total;db.purchases.push(f);closeModal();save()}
 function batchForm(orderId){let o=db.orders.find(x=>x.id===orderId);if(!o)return;modal('إضافة حصة طحن',`<form onsubmit="saveBatch(event,'${orderId}')"><div class="notice">الطلب: ${esc(o.code)} — ${esc(o.person)} · تعريفة الطحن الافتراضية ${db.settings.millingRate} درهم/كلغ</div>
-<div class="grid3"><div class="field"><label>رقم الحصة *</label><input name="code" required value="H-${String(db.batches.length+1).padStart(4,'0')}"></div><div class="field"><label>تاريخ الطحن *</label><input type="date" name="date" required value="${today()}"></div><div class="field"><label>الحالة</label><select name="status"><option>في الانتظار</option><option>قيد الطحن</option><option>مكتملة</option></select></div></div>
+<div class="grid3"><div class="field"><label>رقم الحصة (يدوي) *</label><input name="code" required placeholder="أدخل رقم الحصة كما هو معتمد بالمعصرة"></div><div class="field"><label>تاريخ الطحن *</label><input type="date" name="date" required value="${today()}"></div><div class="field"><label>الحالة</label><select name="status"><option>في الانتظار</option><option>قيد الطحن</option><option>مكتملة</option></select></div></div>
 <div class="grid3"><div class="field"><label>الكمية المطحونة (كلغ) *</label><input type="number" min="0" step=".01" name="kg" required></div><div class="field"><label>تعريفة الطحن (درهم/كلغ)</label><input type="number" min="0" step=".01" name="rate" value="${db.settings.millingRate}"></div><div class="field"><label>تكلفة الطحن (درهم)</label><input name="fee" readonly></div></div>
 <div class="grid2"><div class="field"><label>كمية الزيت المستخرج (لتر)</label><input type="number" min="0" step=".01" name="oilLiters"></div><div class="field"><label>المردودية (%)</label><input name="yield" readonly></div></div>
 <div class="field"><label>ملاحظات</label><textarea name="notes" rows="2"></textarea></div><div class="row"><button class="btn" type="submit">حفظ الحصة</button><button type="button" class="btn light" onclick="closeModal()">إلغاء</button></div></form>`);
 let f=document.querySelector('#modalBody form');function calc(){let kg=+f.kg.value||0,rate=+f.rate.value||0,oil=+f.oilLiters.value||0;f.fee.value=(kg*rate).toFixed(2);f.yield.value=kg?(oil*100/kg).toFixed(2)+'%':''}f.addEventListener('input',calc)}
-function saveBatch(e,oid){e.preventDefault();let f=Object.fromEntries(new FormData(e.target));f.orderId=oid;f.id=id('BAT');['kg','rate','fee','oilLiters'].forEach(k=>f[k]=+f[k]||0);f.date=f.date;db.batches.push(f);closeModal();save()}
+function saveBatch(e,oid){e.preventDefault();let f=Object.fromEntries(new FormData(e.target));f.code=f.code.trim();if(db.batches.some(x=>String(x.code).trim().toLowerCase()===f.code.toLowerCase())){alert('رقم الحصة مسجل من قبل. المرجو إدخال رقم مختلف.');return}f.orderId=oid;f.id=id('BAT');['kg','rate','fee','oilLiters'].forEach(k=>f[k]=+f[k]||0);db.batches.push(f);closeModal();save()}
 function paymentForm(orderId){let o=db.orders.find(x=>x.id===orderId);if(!o)return;let t=orderTotals(o);modal('تسجيل أداء',`<form onsubmit="savePayment(event,'${orderId}')"><div class="notice">المستحق الإجمالي: ${money(t.total)} · المؤدى سابقاً: ${money(t.paid)} · المتبقي: ${money(t.remaining)}</div>
 <div class="grid3"><div class="field"><label>تاريخ الأداء *</label><input type="date" name="date" value="${today()}" required></div><div class="field"><label>المبلغ المؤدى (درهم) *</label><input type="number" min=".01" step=".01" max="${Math.max(0,t.remaining)}" name="amount" required></div><div class="field"><label>طريقة الأداء</label><select name="method"><option>نقدا</option><option>تحويل بنكي</option><option>شيك</option><option>أخرى</option></select></div></div>
 <div class="grid2"><div class="field"><label>مرجع الأداء</label><input name="reference"></div><div class="field"><label>ملاحظات</label><input name="notes"></div></div><div class="row"><button class="btn" type="submit">تسجيل الأداء</button><button type="button" class="btn light" onclick="closeModal()">إلغاء</button></div></form>`)}
